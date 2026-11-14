@@ -135,16 +135,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const sections = $$('section[id]');
     const dots = $$('.sidebar-nav .nav-dot');
     if (!sections.length || !dots.length) return;
+    const intersectingSections = new Set();
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = entry.target.getAttribute('id');
-          dots.forEach((dot) => {
-            dot.classList.toggle('active', dot.dataset.section === id);
-          });
+          if (entry.isIntersecting) intersectingSections.add(entry.target);
+          else intersectingSections.delete(entry.target);
         });
+        const activeSection = [...intersectingSections].reduce(
+          (selected, section) => !selected || selected.contains(section) ? section : selected,
+          null
+        );
+        const activeId = activeSection?.getAttribute('id');
+        dots.forEach((dot) => dot.classList.toggle('active', dot.dataset.section === activeId));
       },
       { rootMargin: '-35% 0px -35% 0px', threshold: 0 }
     );
@@ -633,89 +637,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Carousel keahlian & tools (bisa digeser pake mouse di desktop/swipe di mobile)
-  function initSkillsCarousel() {
-    const containers = $$('.tech-marquee-container');
-    
-    containers.forEach((container) => {
-      const track = container.querySelector('.tech-marquee-track');
-      if (!track) return;
+  function initTechTooltips() {
+    const items = $$('.tech-item');
+    if (!items.length) return;
 
-      let autoPlayInterval;
-      
-      const scrollAmount = () => {
-        const card = container.querySelector('.tech-card');
-        if (!card) return container.clientWidth;
-        const cardWidth = card.getBoundingClientRect().width;
-        const gap = window.innerWidth < 640 ? 12 : 24; // Gaps in CSS
-        // Scroll by 2 cards on mobile, 3 cards on desktop
-        const cardsToScroll = window.innerWidth < 768 ? 2 : 3;
-        return (cardWidth + gap) * cardsToScroll;
-      };
-
-      function startAutoPlay() {
-        autoPlayInterval = setInterval(() => {
-          const maxScroll = container.scrollWidth - container.clientWidth;
-          if (container.scrollLeft >= maxScroll - 10) {
-            container.scrollTo({ left: 0, behavior: 'smooth' });
-          } else {
-            container.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
-          }
-        }, 2500); // Dipercepat dari 4000ms ke 2500ms
-      }
-
-      function stopAutoPlay() {
-        clearInterval(autoPlayInterval);
-      }
-
-      // Mouse drag-to-scroll logic (Desktop)
-      let isDown = false;
-      let startX;
-      let scrollLeft;
-
-      container.addEventListener('mousedown', (e) => {
-        isDown = true;
-        container.classList.add('dragging');
-        startX = e.pageX - container.offsetLeft;
-        scrollLeft = container.scrollLeft;
-        stopAutoPlay();
-      });
-
-      container.addEventListener('mouseleave', () => {
-        if (isDown) {
-          isDown = false;
-          container.classList.remove('dragging');
-          startAutoPlay();
+    items.forEach((item) => {
+      item.addEventListener('click', () => {
+        const shouldOpen = !item.classList.contains('is-active');
+        items.forEach((other) => {
+          other.classList.remove('is-active');
+          other.setAttribute('aria-expanded', 'false');
+        });
+        if (shouldOpen) {
+          item.classList.add('is-active');
+          item.setAttribute('aria-expanded', 'true');
         }
       });
+    });
 
-      container.addEventListener('mouseup', () => {
-        if (isDown) {
-          isDown = false;
-          container.classList.remove('dragging');
-          startAutoPlay();
-        }
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('.tech-item')) return;
+      items.forEach((item) => {
+        item.classList.remove('is-active');
+        item.setAttribute('aria-expanded', 'false');
       });
+    });
 
-      container.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - container.offsetLeft;
-        const walk = (x - startX) * 1.5; // Drag speed multiplier
-        container.scrollLeft = scrollLeft - walk;
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      items.forEach((item) => {
+        item.classList.remove('is-active');
+        item.setAttribute('aria-expanded', 'false');
       });
-
-      // Touch events to stop/resume autoplay on mobile (native swipe is used)
-      container.addEventListener('touchstart', () => {
-        stopAutoPlay();
-      }, { passive: true });
-
-      container.addEventListener('touchend', () => {
-        startAutoPlay();
-      }, { passive: true });
-
-      // Start initial autoplay
-      startAutoPlay();
     });
   }
 
@@ -760,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initProjectModal();
   initGsapCards();
   initExperienceTabs();
-  initSkillsCarousel();
+  initTechTooltips();
   initReadMore();
 
   // Multi-stage trigger refresh untuk mencegah card macet/ngelag di HP
