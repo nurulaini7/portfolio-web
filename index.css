@@ -444,20 +444,10 @@ img {
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 20px 40px;
+  grid-template-columns: 1fr;
+  gap: 20px;
   align-items: center;
   margin-bottom: 0;
-}
-
-.about-text-p1 {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.about-text-p2 {
-  grid-column: 1;
-  grid-row: 2;
 }
 
 .about-text-p1 p,
@@ -466,34 +456,6 @@ img {
   color: #ffffff;
   line-height: 1.8;
   text-align: justify;
-}
-
-.about-photo-card {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(59, 130, 246, 0.1);
-  aspect-ratio: 3/4;
-  position: relative;
-  max-width: 280px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.about-photo-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(6, 182, 212, 0.06);
-  pointer-events: none;
-}
-
-.about-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .read-more-btn {
@@ -1420,7 +1382,7 @@ img {
   }
 
   .tech-card {
-    width: calc(50vw - 30px) !important;
+    width: min(calc(100vw - 120px), 320px) !important;
     padding: 24px 12px !important;
   }
 
@@ -1439,7 +1401,7 @@ img {
   }
 
   .tech-card-desc {
-    display: none;
+    display: block;
   }
 
   .tech-marquee-track {
@@ -1738,14 +1700,9 @@ img {
 
   .about-grid {
     display: grid !important;
-    grid-template-columns: 1.25fr 1fr !important;
+    grid-template-columns: 1fr !important;
     gap: 16px !important;
     align-items: center !important;
-  }
-
-  .about-text-p1 {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
   }
 
   .about-text-p1 p {
@@ -1755,28 +1712,15 @@ img {
     margin: 0 !important;
   }
 
-  .about-photo-card {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 3/4 !important;
-    max-width: 135px !important; /* Ukuran foto profil HP */
-    margin: 0 auto !important;
-    border-radius: var(--radius-md) !important;
-  }
-
   .read-more-btn {
-    grid-column: 1 / 3 !important;
-    grid-row: 2 !important;
+    grid-column: 1 !important;
     display: inline-flex !important;
     justify-content: flex-start !important;
     width: fit-content !important;
   }
 
   .about-text-p2 {
-    grid-column: 1 / 3 !important;
-    grid-row: 3 !important;
+    grid-column: 1 !important;
     width: 100% !important;
     display: none; /* Sembunyikan paragraf 2 di awal */
   }
