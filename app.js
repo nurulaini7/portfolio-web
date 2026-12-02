@@ -570,10 +570,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const selectedTab = tabs.find((item) => item.getAttribute('aria-selected') === 'true');
       if (selectedTab !== tab) {
         const trigger = activeTimeline?.scrollTrigger;
-        const startAt = trigger?.isActive ? window.scrollY : null;
+        const isPastEnd = trigger && !trigger.isActive && window.scrollY >= trigger.end - 1;
+        const startAt = trigger?.isActive ? window.scrollY : isPastEnd ? trigger.start : null;
         trigger?.kill();
         activeTimeline?.kill();
         activeTimeline = null;
+        if (isPastEnd) window.scrollTo(0, startAt);
 
         tabs.forEach((item) => {
           const selected = item === tab;
