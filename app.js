@@ -363,6 +363,35 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       link: 'https://github.com/welmnlg/lab_management_system',
       linkLabel: 'Visit Repository'
+    },
+    {
+      title: 'NexaPOS – Sistem Kasir & Operasional Toko',
+      category: 'Software Engineering',
+      date: '2026',
+      description:
+        'NexaPOS adalah aplikasi Point of Sale berbasis web dan Android untuk mendigitalisasi pencatatan transaksi, pengelolaan persediaan, dan pemantauan arus kas toko. Proyek pribadi ini berangkat dari proses transaksi yang sebelumnya masih manual dan stok gudang serta toko yang belum terintegrasi. Dibangun dengan Laravel 13, React melalui Inertia.js, dan MySQL, NexaPOS menggunakan pendekatan offline-first dengan IndexedDB dan Progressive Web App (PWA), sehingga transaksi tetap dapat dicatat saat koneksi internet tidak tersedia. Integrasi Android Native (Java) menghubungkan aplikasi dengan printer thermal Bluetooth melalui protokol SPP dan ESC/POS. Aplikasi telah berjalan di lingkungan live production dengan antarmuka responsif untuk desktop, tablet, dan mobile. Fitur utamanya mencakup transaksi dan persediaan terintegrasi, rekonsiliasi kas harian, notifikasi real-time, serta penyimpanan data historis untuk pelaporan dan analisis bisnis.',
+      tags: [
+        'Laravel 13',
+        'PHP',
+        'React',
+        'Inertia.js',
+        'MySQL',
+        'IndexedDB',
+        'PWA',
+        'Android Native (Java)',
+        'Bluetooth SPP',
+        'ESC/POS',
+        'Ubuntu VPS',
+        'Nginx'
+      ],
+      gradient: 'grad-4',
+      media: [
+        { type: 'image', src: 'assets/pos%20%281%29.jpeg', alt: 'Halaman login aplikasi NexaPOS' },
+        { type: 'image', src: 'assets/pos%20%282%29.jpeg', alt: 'Dashboard owner NexaPOS dengan ringkasan penjualan dan statistik omzet' },
+        { type: 'image', src: 'assets/pos%20%283%29.jpeg', alt: 'Tampilan kasir POS NexaPOS untuk mengelola transaksi' }
+      ],
+      link: '#',
+      linkLabel: ''
     }
   ];
 
@@ -532,20 +561,70 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Geser kartu proyek secara horizontal mengikuti scroll halaman.
-  function initGsapCards() {
+  function initProjectCategoryTabs() {
+    const tabs = $$('.work-category-tab');
+    if (!tabs.length) return;
+    let activeTimeline = null;
+
+    function activate(tab, moveFocus = false) {
+      const selectedTab = tabs.find((item) => item.getAttribute('aria-selected') === 'true');
+      if (selectedTab !== tab) {
+        const trigger = activeTimeline?.scrollTrigger;
+        const startAt = trigger?.isActive ? window.scrollY : null;
+        trigger?.kill();
+        activeTimeline?.kill();
+        activeTimeline = null;
+
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.classList.toggle('active', selected);
+          item.setAttribute('aria-selected', String(selected));
+          item.tabIndex = selected ? 0 : -1;
+
+          const panel = $(`#${item.getAttribute('aria-controls')}`);
+          if (panel) panel.hidden = !selected;
+        });
+
+        const panel = $(`#${tab.getAttribute('aria-controls')}`);
+        panel?.querySelector('.work-cards-track')?.scrollTo({ left: 0 });
+        activeTimeline = initGsapCards(panel, startAt);
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+      }
+
+      if (moveFocus) tab.focus();
+    }
+
+    activeTimeline = initGsapCards($('.work-tab-panel:not([hidden])'));
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        activate(tabs[nextIndex], true);
+      });
+    });
+  }
+
+  function initGsapCards(panel, startAt = null) {
     if (
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       typeof gsap === 'undefined' ||
       typeof ScrollTrigger === 'undefined'
-    ) return;
-
-    gsap.registerPlugin(ScrollTrigger);
+    ) return null;
 
     const wrapper = $('.work-cards-wrapper');
-    const track = $('.work-cards-track', wrapper);
+    const track = panel?.querySelector('.work-cards-track');
     const cards = track ? $$('.work-card', track) : [];
-    if (!wrapper || !track || cards.length < 2) return;
+    if (!wrapper || !track || cards.length < 2) return null;
+
+    gsap.registerPlugin(ScrollTrigger);
 
     const getDistance = () => Math.max(0, track.scrollWidth - wrapper.clientWidth);
     const cardGap = parseFloat(getComputedStyle(track).columnGap) || 0;
@@ -567,7 +646,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: wrapper,
-        start: 'top top',
+        start: startAt === null ? 'top top' : startAt,
         end: () => `+=${getDistance()}`,
         pin: wrapper,
         pinSpacing: true,
@@ -580,7 +659,8 @@ document.addEventListener('DOMContentLoaded', () => {
     tl.to(track, { x: () => -getDistance(), ease: 'none', duration: 1 }, 0);
     cards.forEach((card, index) => {
       if (index === 0) return;
-      const position = Math.max(0, (index * cardStep) / getDistance() - 0.24);
+      const distance = getDistance();
+      const position = distance > 0 ? Math.max(0, (index * cardStep) / distance - 0.24) : 0;
       const previousInner = cards[index - 1].querySelector('.work-card-inner');
       const currentInner = card.querySelector('.work-card-inner');
       tl.to(cards[index - 1], {
@@ -606,6 +686,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ease: 'power2.out',
       }, position);
     });
+
+    return tl;
   }
 
   // Switcher tab untuk bagian timeline pengalaman kerja/pendidikan
@@ -711,7 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCardTilt();
   initCustomCursor();
   initProjectModal();
-  initGsapCards();
+  initProjectCategoryTabs();
   initExperienceTabs();
   initTechTooltips();
   initReadMore();

@@ -1135,13 +1135,68 @@ img {
   padding: 0;
 }
 
-.work-section .section-header {
+.work-section-heading {
   position: absolute;
   top: 7%;
   left: 40px;
+  right: 40px;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.work-section .section-header {
+  position: static;
+  z-index: auto;
   margin-bottom: 0;
   justify-content: flex-start;
+}
+
+.work-category-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+  background: rgba(10, 15, 31, 0.78);
+  backdrop-filter: blur(16px);
+}
+
+.work-category-tab {
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.work-category-tab:hover,
+.work-category-tab:focus-visible {
+  color: var(--text);
+  outline: none;
+  border-color: rgba(6, 182, 212, 0.45);
+}
+
+.work-category-tab.active {
+  border-color: rgba(6, 182, 212, 0.48);
+  background: rgba(6, 182, 212, 0.16);
+  color: var(--text);
+}
+
+.work-tab-panel {
+  height: 100%;
+}
+
+.work-tab-panel[hidden] {
+  display: none;
 }
 
 .work-cards-wrapper {
@@ -1168,7 +1223,7 @@ img {
   gap: clamp(20px, 2.5vw, 36px);
   width: max-content;
   height: 100%;
-  padding: 70px max(40px, calc((100% - min(72vw, 760px)) / 2)) 0;
+  padding: 130px max(40px, calc((100% - min(72vw, 760px)) / 2)) 0;
   will-change: transform;
 }
 
@@ -1179,7 +1234,7 @@ img {
   max-width: none;
   border-radius: 24px;
   background: transparent;
-  will-change: transform;
+  scroll-snap-align: center;
 }
 
 .work-card-inner {
@@ -1816,9 +1871,25 @@ img {
     overflow: hidden;
   }
 
-  .work-section .section-header {
-    top: 10px !important;
+  .work-section-heading {
+    top: 10px;
     left: 24px;
+    right: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .work-category-tabs {
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .work-category-tab {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 12px;
   }
 
   .work-cards-track {
@@ -1826,7 +1897,7 @@ img {
     gap: 18px;
     width: max-content;
     height: 100%;
-    padding: 70px calc((100vw - min(84vw, 560px) - 32px) / 2) 0;
+    padding: 105px calc((100vw - min(84vw, 560px) - 32px) / 2) 0;
     overflow: visible;
   }
 
@@ -1874,7 +1945,7 @@ img {
 
   .work-cards-track {
     gap: 14px;
-    padding: 70px calc((100vw - (100vw - 52px) - 32px) / 2) 0;
+    padding: 105px calc((100vw - (100vw - 52px) - 32px) / 2) 0;
   }
 
   .work-card {
@@ -2298,8 +2369,8 @@ img {
 }
 
 @media (max-width: 768px) {
-  .work-section .section-header {
-    top: 10px !important;
+  .work-section-heading {
+    top: 10px;
   }
 
   .modal-slide-btn {
