@@ -745,8 +745,12 @@ img {
 
 /* SKILLS & TOOLS SHOWCASE */
 .tech-showcase-section {
+  position: relative;
+  z-index: 20;
   padding: 72px 0;
   scroll-margin-top: 32px;
+  background: var(--bg);
+  isolation: isolate;
 }
 
 .tech-showcase-layout {
@@ -998,7 +1002,7 @@ img {
   }
 
   .tech-category:nth-child(3) .tech-items {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tech-tools-category .tech-items {
@@ -1011,10 +1015,17 @@ img {
 
   .tech-item {
     display: flex;
-    min-height: 60px;
+    min-height: 78px;
     align-items: center;
     justify-content: center;
     padding: 4px;
+  }
+
+  .tech-name {
+    font-size: 9px;
+    line-height: 1.15;
+    overflow-wrap: normal;
+    word-break: normal;
   }
 
   .tech-icon {
@@ -1069,8 +1080,7 @@ img {
 
   .tech-category:nth-child(1) .tech-item:nth-child(3n + 2) .tech-tooltip,
   .tech-category:nth-child(2) .tech-item:nth-child(2n) .tech-tooltip,
-  .tech-category:nth-child(3) .tech-item:nth-child(4n + 2) .tech-tooltip,
-  .tech-category:nth-child(3) .tech-item:nth-child(4n + 3) .tech-tooltip,
+  .tech-category:nth-child(3) .tech-item:nth-child(2n) .tech-tooltip,
   .tech-tools-category .tech-item:nth-child(3n + 2) .tech-tooltip {
     left: 50%;
     transform: translateX(-50%);
@@ -1078,7 +1088,7 @@ img {
 
   .tech-category:nth-child(1) .tech-item:nth-child(3n) .tech-tooltip,
   .tech-category:nth-child(2) .tech-item:nth-child(2n) .tech-tooltip,
-  .tech-category:nth-child(3) .tech-item:nth-child(4n) .tech-tooltip,
+  .tech-category:nth-child(3) .tech-item:nth-child(2n) .tech-tooltip,
   .tech-tools-category .tech-item:nth-child(3n) .tech-tooltip {
     right: 0;
     left: auto;
@@ -1117,8 +1127,13 @@ img {
 
 /* WORK SECTION */
 .work-section {
+  position: relative;
+  z-index: 10;
   overflow: hidden;
   padding: 0 !important;
+  background: var(--bg);
+  isolation: isolate;
+  contain: paint;
 }
 
 .work-section .section-inner {
